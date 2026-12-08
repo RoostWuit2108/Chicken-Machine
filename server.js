@@ -65,12 +65,14 @@ app.post('/api/head-swap', upload.fields([
     const headFilePath = await client.v1.files.uploadFile(headPath);
 
     const created = await client.v1.headSwap.create({
-      assets: {
-        bodyFilePath,
-        headFilePath
-      },
-      name: 'Chicken Machine custom head'
-    });
+  assets: {
+    bodyFilePath,
+    headFilePath
+  },
+  name: 'Chicken Machine custom head'
+});
+
+console.log('Magic Hour create response:', JSON.stringify(created));
 
     const result = await client.v1.imageProjects.checkResult(
   created.id,
