@@ -9,7 +9,7 @@
   "dependencies": {
     "express": "^5.1.0",
     "multer": "^2.0.2",
-    "magic-hour": "latest"
+    "magic-hour": "0.101.3"
   }
 }
 
