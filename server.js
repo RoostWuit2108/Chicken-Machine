@@ -72,14 +72,14 @@ app.post('/api/head-swap', upload.fields([
       name: 'Chicken Machine custom head'
     });
 
-    const result = await client.v1.imageProjects.checkResult(
-      { id: created.id },
-      {
-        waitForCompletion: true,
-        downloadOutputs: true,
-        downloadDirectory: tempDir
-      }
-    );
+    const result = await client.v1.imageProjects.checkResults(
+  created.id,
+  {
+    waitForCompletion: true,
+    downloadOutputs: true,
+    downloadDirectory: tempDir
+  }
+);
 
     if (result.status !== 'complete') {
       throw new Error(`Head swap did not complete. Status: ${result.status}`);
