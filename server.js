@@ -72,7 +72,7 @@ app.post('/api/head-swap', upload.fields([
       name: 'Chicken Machine custom head'
     });
 
-    const result = await client.v1.imageProjects.checkResults(
+    const result = await client.v1.imageProjects.checkResult(
   created.id,
   {
     waitForCompletion: true,
