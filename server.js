@@ -3,8 +3,8 @@ import express from 'express';
 import multer from 'multer';
 import { Client } from 'magic-hour';
 import path from 'node:path';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import os from 'node:os';
+import { writeFile, readFile, mkdtemp, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -43,7 +43,7 @@ app.post('/api/head-swap', upload.fields([
 
     if (!process.env.MAGIC_HOUR_API_KEY) {
       return res.status(503).json({
-        error: 'The AI head-swap service needs connecting.'
+        error: 'The AI service needs connecting.'
       });
     }
 
@@ -51,42 +51,47 @@ app.post('/api/head-swap', upload.fields([
       token: process.env.MAGIC_HOUR_API_KEY
     });
 
-    tempDir = await mkdtemp(path.join(tmpdir(), 'chicken-'));
+    tempDir = await mkdtemp(path.join(os.tmpdir(), 'chicken-'));
 
     const bodyPath = path.join(tempDir, 'chicken-template.png');
     const headPath = path.join(tempDir, 'uploaded-photo.png');
 
     await Promise.all([
-      readFile(bodyPath).catch(async () => {
-        const { writeFile } = await import('node:fs/promises');
-        await writeFile(bodyPath, template.buffer);
-      }),
-      (async () => {
-        const { writeFile } = await import('node:fs/promises');
-        await writeFile(headPath, photo.buffer);
-      })()
+      writeFile(bodyPath, template.buffer),
+      writeFile(headPath, photo.buffer)
     ]);
 
-    const result = await client.v1.headSwap.generate({
+    const bodyFilePath = await client.v1.files.uploadFile(bodyPath);
+    const headFilePath = await client.v1.files.uploadFile(headPath);
+
+    const created = await client.v1.headSwap.create({
       assets: {
-        bodyFilePath: bodyPath,
-        headFilePath: headPath
+        bodyFilePath,
+        headFilePath
       },
       name: 'Chicken Machine custom head'
-    }, {
-      waitForCompletion: true,
-      downloadOutputs: true,
-      downloadDirectory: tempDir
     });
+
+    const result = await client.v1.imageProjects.checkResult(
+      { id: created.id },
+      {
+        waitForCompletion: true,
+        downloadOutputs: true,
+        downloadDirectory: tempDir
+      }
+    );
+
+    if (result.status !== 'complete') {
+      throw new Error(`Head swap did not complete. Status: ${result.status}`);
+    }
 
     const outputPath = result.downloadedPaths?.[0];
 
     if (!outputPath) {
-      throw new Error('Magic Hour returned no downloaded image.');
+      throw new Error('No finished image was downloaded.');
     }
 
-    const { readFile: readOutput } = await import('node:fs/promises');
-    const image = await readOutput(outputPath);
+    const image = await readFile(outputPath);
 
     res.json({
       imageDataUrl: `data:image/png;base64,${image.toString('base64')}`
@@ -112,6 +117,7 @@ app.get(/.*/, (_req, res) =>
 );
 
 const port = Number(process.env.PORT || 3000);
-app.listen(port, () =>
-  console.log(`Chicken Machine running on port ${port}`)
-);
+
+app.listen(port, () => {
+  console.log(`Chicken Machine running on port ${port}`);
+});
