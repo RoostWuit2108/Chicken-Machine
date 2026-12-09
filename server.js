@@ -75,7 +75,7 @@ app.post('/api/head-swap', upload.fields([
 console.log('Magic Hour create response:', JSON.stringify(created));
 
     const result = await client.v1.imageProjects.checkResult(
-  created.id,
+  { id: created.id },
   {
     waitForCompletion: true,
     downloadOutputs: true,
