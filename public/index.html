@@ -182,6 +182,16 @@ $("customPhoto").addEventListener("change", event => {
 });
 
 async function createCustomChicken(file) {
+    // Check whether AI credits are available
+  const statusResponse = await fetch("/api/conversion-status");
+  const creditStatus = await statusResponse.json();
+
+  if (!creditStatus.available) {
+    throw new Error(
+      creditStatus.message ||
+      "🐔 Custom chicken conversions are temporarily unavailable."
+    );
+  }
   const template = $("imgslot").querySelector("img");
   const templateBlob = await (await fetch(template.src)).blob();
   const form = new FormData();
