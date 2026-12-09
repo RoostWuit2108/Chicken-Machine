@@ -5,7 +5,13 @@
 <title>The Chicken Machine</title>
 <meta name="claude:search" content="A playful website called the Chicken Machine. A yellow welcome screen with an Enter button leads to a cartoon machine with an input slot, an output display, a pull lever and a screen for a picture. Chunky, retro, silly.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
+#lever:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+  <style>
 :root{
   --bg:#ffd93d; --ink:#2b1d0e; --accent:#e63b2e; --metal:#f4efe0; --panel:#fffbea; --screen:#1d2a1d; --glow:#7dff8a;
   color-scheme: light;
