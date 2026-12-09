@@ -416,7 +416,27 @@ async function pull(){
     busy = false;
   }
 }
+
+async function updateConversionButton() {
+  const lever = $("lever");
+
+  try {
+    const response = await fetch("/api/conversion-status");
+    const status = await response.json();
+
+    lever.disabled = !response.ok || !status.available;
+    lever.title = lever.disabled
+      ? "Custom chicken conversions are temporarily unavailable."
+      : "Make your chicken!";
+  } catch (error) {
+    lever.disabled = true;
+    lever.title = "Unable to check conversion availability.";
+  }
+}
+
 $("lever").onclick = pull;
+updateConversionButton();
 </script>
 </body>
 </html>
+
